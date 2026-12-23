@@ -29,6 +29,7 @@
             New Password <span class="text-red-500">*</span>
         </label>
         <input id="password" name="password" type="password" required
+            autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
             placeholder="Enter new password"
             class="mt-1.5 block w-full rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
         <p class="mt-1 text-xs text-slate-500">Minimum 8 characters with uppercase, lowercase, number, and special character.</p>
@@ -42,6 +43,7 @@
             Confirm New Password <span class="text-red-500">*</span>
         </label>
         <input id="password_confirmation" name="password_confirmation" type="password" required
+            autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
             placeholder="Confirm new password"
             class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
     </div>

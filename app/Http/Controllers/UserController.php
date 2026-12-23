@@ -68,16 +68,10 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:80', 'alpha_dash', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'username' => ['required', 'string', 'max:80', 'unique:users,username'],
+            'email' => ['required', 'string', 'max:255', 'unique:users,email'],
             'user_type' => ['required', 'in:main_dairy_admin,centre_admin,employee'],
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=]).+$/',
-                'confirmed',
-            ],
+            'password' => ['required', 'string'],
             'is_active' => ['required', 'boolean'],
             'centres' => ['nullable', 'array'],
             'centres.*' => ['exists:centres,id'],

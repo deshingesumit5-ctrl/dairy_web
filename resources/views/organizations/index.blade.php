@@ -100,97 +100,97 @@
 
 <!-- Add / Edit Organization Modal -->
 <div id="org-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl border border-orange-100 shadow-2xl w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden my-auto">
-        <div class="flex items-center justify-between px-5 py-3.5 border-b border-orange-100 shrink-0">
-            <h2 id="org-modal-title" class="text-lg font-bold text-slate-900">Add Organization</h2>
+    <div class="bg-white rounded-2xl border border-orange-100 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-orange-100 shrink-0">
+            <h2 id="org-modal-title" class="text-base font-bold text-slate-900">Add Organization</h2>
             <button type="button" onclick="closeOrgModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-orange-50 text-xl leading-none">&times;</button>
         </div>
 
         <form id="org-modal-form" method="POST" action="{{ route('organizations.store') }}" enctype="multipart/form-data"
-              class="flex-1 min-h-0 overflow-y-auto p-5 space-y-3" data-prevent-double-submit>
+              class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3" data-prevent-double-submit>
             @csrf
             <input type="hidden" name="_method" id="org-form-method" value="POST" disabled>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2">
-                    <label for="org_name" class="block text-sm font-medium text-slate-700">Organization Name <span class="text-red-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="org_name" class="block text-xs font-medium text-slate-700">Organization Name <span class="text-red-500">*</span></label>
                     <input id="org_name" name="name" type="text" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                 </div>
 
                 <div>
-                    <label for="org_email" class="block text-sm font-medium text-slate-700">Email <span class="text-red-500">*</span></label>
+                    <label for="org_email" class="block text-xs font-medium text-slate-700">Email <span class="text-red-500">*</span></label>
                     <input id="org_email" name="email" type="email" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                 </div>
 
                 <div>
-                    <label for="org_mobile" class="block text-sm font-medium text-slate-700">10-Digit Mobile <span class="text-red-500">*</span></label>
+                    <label for="org_mobile" class="block text-xs font-medium text-slate-700">10-Digit Mobile <span class="text-red-500">*</span></label>
                     <input id="org_mobile" name="mobile" type="text" pattern="\d{10}" maxlength="10" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label for="org_address_line_1" class="block text-sm font-medium text-slate-700">Address Line 1 <span class="text-red-500">*</span></label>
-                    <input id="org_address_line_1" name="address_line_1" type="text" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div class="sm:col-span-2">
-                    <label for="org_address_line_2" class="block text-sm font-medium text-slate-700">Address Line 2</label>
-                    <input id="org_address_line_2" name="address_line_2" type="text"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                 </div>
 
                 <div>
-                    <label for="org_city" class="block text-sm font-medium text-slate-700">City <span class="text-red-500">*</span></label>
-                    <input id="org_city" name="city" type="text" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_state" class="block text-sm font-medium text-slate-700">State <span class="text-red-500">*</span></label>
-                    <input id="org_state" name="state" type="text" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_pin_code" class="block text-sm font-medium text-slate-700">6-Digit PIN Code <span class="text-red-500">*</span></label>
-                    <input id="org_pin_code" name="pin_code" type="text" pattern="\d{6}" maxlength="6" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_status" class="block text-sm font-medium text-slate-700">Status <span class="text-red-500">*</span></label>
+                    <label for="org_status" class="block text-xs font-medium text-slate-700">Status <span class="text-red-500">*</span></label>
                     <select id="org_status" name="status" required
-                            class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                     </select>
                 </div>
 
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="org_address_line_1" class="block text-xs font-medium text-slate-700">Address Line 1 <span class="text-red-500">*</span></label>
+                    <input id="org_address_line_1" name="address_line_1" type="text" required
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="org_address_line_2" class="block text-xs font-medium text-slate-700">Address Line 2</label>
+                    <input id="org_address_line_2" name="address_line_2" type="text"
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                </div>
+
                 <div>
-                    <label for="org_gst_number" class="block text-sm font-medium text-slate-700">GST Number</label>
+                    <label for="org_city" class="block text-xs font-medium text-slate-700">City <span class="text-red-500">*</span></label>
+                    <input id="org_city" name="city" type="text" required
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="org_state" class="block text-xs font-medium text-slate-700">State <span class="text-red-500">*</span></label>
+                    <input id="org_state" name="state" type="text" required
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="org_pin_code" class="block text-xs font-medium text-slate-700">6-Digit PIN Code <span class="text-red-500">*</span></label>
+                    <input id="org_pin_code" name="pin_code" type="text" pattern="\d{6}" maxlength="6" required
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                </div>
+
+                <div>
+                    <label for="org_gst_number" class="block text-xs font-medium text-slate-700">GST Number</label>
                     <input id="org_gst_number" name="gst_number" type="text"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                 </div>
 
                 <div>
-                    <label for="org_registration_number" class="block text-sm font-medium text-slate-700">Registration Number</label>
+                    <label for="org_registration_number" class="block text-xs font-medium text-slate-700">Registration Number</label>
                     <input id="org_registration_number" name="registration_number" type="text"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
                 </div>
 
-                <div class="sm:col-span-2">
-                    <label for="org_logo" class="block text-sm font-medium text-slate-700">Logo (PNG/JPG/WEBP, max 2MB)</label>
+                <div>
+                    <label for="org_logo" class="block text-xs font-medium text-slate-700">Logo (PNG/JPG/WEBP, max 2MB)</label>
                     <input id="org_logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp"
-                           class="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-xl file:border-0 file:bg-orange-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#F97316] hover:file:bg-orange-100">
+                           class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#F97316] hover:file:bg-orange-100">
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-orange-100 flex justify-end gap-3">
-                <button type="button" onclick="closeOrgModal()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-                <button type="submit" id="org-modal-submit" class="rounded-xl bg-[#F97316] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
+            <div class="pt-3 border-t border-orange-100 flex justify-end gap-2.5">
+                <button type="button" onclick="closeOrgModal()" class="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+                <button type="submit" id="org-modal-submit" class="rounded-lg bg-[#F97316] px-5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
                     Save Organization
                 </button>
             </div>
