@@ -32,7 +32,7 @@
             autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
             placeholder="Enter new password"
             class="mt-1.5 block w-full rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-        <p class="mt-1 text-xs text-slate-500">Minimum 8 characters with uppercase, lowercase, number, and special character.</p>
+       
         @error('password')
             <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
         @enderror

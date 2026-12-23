@@ -31,7 +31,7 @@
         </label>
         <div class="relative mt-1.5">
             <input id="password" name="password" type="password" required
-                placeholder="Min 8 chars, upper, lower, number, symbol"
+            placeholder="Enter new password"
                 class="block w-full rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-300' }} px-3.5 py-2.5 pr-16 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
             <button type="button" data-toggle="password"
                 class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-[#F97316]">Show</button>
@@ -103,9 +103,8 @@
             valid = false;
         }
 
-        const strongPwd = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=]).{8,}$/;
-        if (!strongPwd.test(pwd)) {
-            pwdErr.textContent = 'Password must be at least 8 characters with uppercase, lowercase, number, and symbol.';
+       if (!pwd) {
+    pwdErr.textContent = 'Please enter a password.';
             pwdErr.classList.remove('hidden');
             valid = false;
         }

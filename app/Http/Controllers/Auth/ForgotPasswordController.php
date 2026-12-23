@@ -29,8 +29,6 @@ class ForgotPasswordController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=]).+$/',
                 'confirmed',
             ],
         ], [
@@ -38,8 +36,6 @@ class ForgotPasswordController extends Controller
             'email.email' => 'Please enter a valid email address.',
             'email.exists' => 'No account found with this email address.',
             'password.required' => 'Please enter a new password.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.regex' => 'Password must include uppercase, lowercase, number, and special character.',
             'password.confirmed' => 'Password confirmation does not match.',
         ]);
 
