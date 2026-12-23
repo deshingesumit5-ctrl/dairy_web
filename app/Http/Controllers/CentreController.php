@@ -29,7 +29,10 @@ class CentreController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('centres.index', compact('centres', 'search'));
+        $admins = User::where('is_active', true)->orderBy('name')->get();
+        $suggestedCode = 'CTR-' . str_pad((string) (Centre::max('id') + 1), 3, '0', STR_PAD_LEFT);
+
+        return view('centres.index', compact('centres', 'search', 'admins', 'suggestedCode'));
     }
 
     public function create(): View|RedirectResponse

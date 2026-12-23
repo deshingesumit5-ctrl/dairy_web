@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Shriraj Dairy Management System')</title>
+    <link rel="icon" href="data:,">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
@@ -94,20 +95,48 @@
                         </form>
                     @endif
 
-                    <div class="hidden sm:flex flex-col text-right">
-                        <span class="text-sm font-semibold text-slate-800">{{ $authUser->name }}</span>
-                        <span class="text-[11px] text-[#F97316] font-medium uppercase tracking-wide">
-                            {{ str_replace('_', ' ', $authUser->user_type) }}
-                        </span>
+                    <!-- Notification Bell Icon -->
+                    <div class="relative" id="notification-menu-wrapper">
+                        <button type="button" id="notification-menu-btn" aria-label="Notifications"
+                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-orange-100 bg-orange-50/40 text-slate-600 hover:bg-orange-50 hover:text-[#F97316] focus:outline-none transition">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </button>
+                        <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-white border border-orange-100 shadow-lg py-3 px-4 z-50">
+                            <p class="text-xs font-semibold text-slate-800 mb-1">Notifications</p>
+                            <p class="text-xs text-slate-500">No new notifications.</p>
+                        </div>
                     </div>
 
-                    <form method="POST" action="{{ route('logout') }}" data-prevent-double-submit>
-                        @csrf
-                        <button type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-lg border border-orange-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-orange-50 hover:text-[#F97316] transition">
-                            Logout
+                    <!-- Profile Icon & Dropdown -->
+                    <div class="relative" id="profile-menu-wrapper">
+                        <button type="button" id="profile-menu-btn" aria-label="Profile menu"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-[#F97316] hover:bg-[#F97316] hover:text-white focus:outline-none transition">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
                         </button>
-                    </form>
+
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-white border border-orange-100 shadow-lg py-2.5 z-50">
+                            <div class="px-5 py-3 border-b border-orange-100">
+                                <p class="text-sm font-semibold text-slate-900">{{ $authUser->name }}</p>
+                                <p class="text-[11px] font-medium text-[#F97316] uppercase tracking-wide mt-0.5">
+                                    {{ str_replace('_', ' ', $authUser->user_type) }}
+                                </p>
+                            </div>
+                            <form method="POST" action="{{ route('logout') }}" data-prevent-double-submit class="p-1.5">
+                                @csrf
+                                <button type="submit"
+                                    class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-orange-50 transition text-left">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -186,6 +215,112 @@
             document.getElementById('toast-success')?.remove();
             document.getElementById('toast-error')?.remove();
         }, 5000);
+
+        // Navbar dropdowns (Profile & Notifications)
+        const profileBtn = document.getElementById('profile-menu-btn');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        const notifBtn = document.getElementById('notification-menu-btn');
+        const notifDropdown = document.getElementById('notification-dropdown');
+
+        profileBtn?.addEventListener('click', function (e) {
+            e.stopPropagation();
+            notifDropdown?.classList.add('hidden');
+            profileDropdown?.classList.toggle('hidden');
+        });
+
+        notifBtn?.addEventListener('click', function (e) {
+            e.stopPropagation();
+            profileDropdown?.classList.add('hidden');
+            notifDropdown?.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!document.getElementById('profile-menu-wrapper')?.contains(e.target)) {
+                profileDropdown?.classList.add('hidden');
+            }
+            if (!document.getElementById('notification-menu-wrapper')?.contains(e.target)) {
+                notifDropdown?.classList.add('hidden');
+            }
+            document.querySelectorAll('.orange-select-menu').forEach(function (menu) {
+                if (!menu.parentElement.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+
+        window.initOrangeSelects = function (root = document) {
+            root.querySelectorAll('select:not([data-orange-enhanced])').forEach(function (select) {
+                select.dataset.orangeEnhanced = 'true';
+                select.classList.add('hidden');
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative orange-select-wrapper w-full';
+                select.parentNode.insertBefore(wrapper, select);
+                wrapper.appendChild(select);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = select.className.replace('hidden', '') + ' flex items-center justify-between text-left bg-white cursor-pointer';
+                if (!btn.className.includes('w-full')) btn.className += ' w-full';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'truncate';
+                const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                arrow.setAttribute('class', 'h-4 w-4 shrink-0 ml-2 text-slate-500');
+                arrow.setAttribute('fill', 'none');
+                arrow.setAttribute('stroke', 'currentColor');
+                arrow.setAttribute('stroke-width', '2');
+                arrow.setAttribute('viewBox', '0 0 24 24');
+                arrow.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />';
+                btn.appendChild(labelSpan);
+                btn.appendChild(arrow);
+
+                const menu = document.createElement('div');
+                menu.className = 'orange-select-menu hidden absolute left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl bg-white border border-orange-200 shadow-lg py-1 z-50';
+
+                function syncFromSelect() {
+                    const selectedOpt = select.options[select.selectedIndex];
+                    labelSpan.textContent = selectedOpt ? selectedOpt.text : '';
+                    menu.innerHTML = '';
+                    Array.from(select.options).forEach(function (opt) {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.textContent = opt.text;
+                        const isSelected = opt.value === select.value;
+                        item.className = 'w-full text-left px-3.5 py-2 text-sm transition ' +
+                            (opt.disabled ? 'text-slate-400 cursor-not-allowed ' : 'cursor-pointer ') +
+                            (isSelected ? 'bg-[#F97316] text-white font-medium' : 'text-slate-700 hover:bg-orange-50 hover:text-[#F97316]');
+                        if (!opt.disabled) {
+                            item.addEventListener('click', function () {
+                                select.value = opt.value;
+                                select.dispatchEvent(new Event('change', { bubbles: true }));
+                                syncFromSelect();
+                                menu.classList.add('hidden');
+                            });
+                        }
+                        menu.appendChild(item);
+                    });
+                }
+
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    document.querySelectorAll('.orange-select-menu').forEach(function (m) {
+                        if (m !== menu) m.classList.add('hidden');
+                    });
+                    menu.classList.toggle('hidden');
+                });
+
+                select.addEventListener('change', syncFromSelect);
+                wrapper.appendChild(btn);
+                wrapper.appendChild(menu);
+                syncFromSelect();
+                select._syncOrangeSelect = syncFromSelect;
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            window.initOrangeSelects();
+        });
     </script>
     @stack('scripts')
 </body>

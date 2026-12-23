@@ -37,7 +37,13 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('users.index', compact('users', 'search'));
+        $centres = $authUser->isMainDairyAdmin()
+            ? Centre::where('status', 'active')->orderBy('name')->get()
+            : Centre::where('id', $authUser->activeCentreId())->get();
+
+        $roles = Role::where('is_active', true)->orderBy('name')->get();
+
+        return view('users.index', compact('users', 'search', 'centres', 'roles'));
     }
 
     public function create(Request $request): View

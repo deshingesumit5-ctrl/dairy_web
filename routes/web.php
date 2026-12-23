@@ -25,7 +25,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.forgot');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendOtp'])->name('password.send-otp');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'directReset'])->name('password.direct-reset');
 
     Route::get('/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.reset.submit');
@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [OrganizationController::class, 'store'])->middleware('permission:organizations,add')->name('store');
         Route::get('/{organization}/edit', [OrganizationController::class, 'edit'])->middleware('permission:organizations,edit')->name('edit');
         Route::put('/{organization}', [OrganizationController::class, 'update'])->middleware('permission:organizations,edit')->name('update');
+        Route::delete('/{organization}', [OrganizationController::class, 'destroy'])->middleware('permission:organizations,delete')->name('destroy');
     });
 
     // Step 2: Centre Master
@@ -53,6 +54,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{centre}/edit', [CentreController::class, 'edit'])->middleware('permission:centres,edit')->name('edit');
         Route::put('/{centre}', [CentreController::class, 'update'])->middleware('permission:centres,edit')->name('update');
         Route::patch('/{centre}/toggle-status', [CentreController::class, 'toggleStatus'])->middleware('permission:centres,edit')->name('toggle-status');
+        Route::delete('/{centre}', [CentreController::class, 'destroy'])->middleware('permission:centres,delete')->name('destroy');
     });
 
     // Step 3, 4, 7, 8: User Master & Centre Mapping & Deactivation
@@ -62,6 +64,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [UserController::class, 'store'])->middleware('permission:users,add')->name('store');
         Route::get('/{user}/edit', [UserController::class, 'edit'])->middleware('permission:users,edit')->name('edit');
         Route::put('/{user}', [UserController::class, 'update'])->middleware('permission:users,edit')->name('update');
+        Route::delete('/{user}', [UserController::class, 'destroy'])->middleware('permission:users,delete')->name('destroy');
         Route::post('/{user}/reset-password', [UserController::class, 'resetPassword'])->middleware('permission:users,edit')->name('reset-password');
         Route::post('/{user}/centres/{centre}/deactivate', [UserController::class, 'deactivateFromCentre'])->middleware('permission:users,edit')->name('deactivate-centre');
         Route::post('/{user}/centres/{centre}/reactivate', [UserController::class, 'reactivateInCentre'])->middleware('permission:users,edit')->name('reactivate-centre');
@@ -74,6 +77,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/', [RoleController::class, 'store'])->middleware('permission:roles,add')->name('store');
         Route::get('/{role}/edit', [RoleController::class, 'edit'])->middleware('permission:roles,edit')->name('edit');
         Route::put('/{role}', [RoleController::class, 'update'])->middleware('permission:roles,edit')->name('update');
+        Route::delete('/{role}', [RoleController::class, 'destroy'])->middleware('permission:roles,delete')->name('destroy');
     });
 
     // Step 6: Permission Matrix

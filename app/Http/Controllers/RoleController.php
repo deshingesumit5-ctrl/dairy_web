@@ -27,7 +27,11 @@ class RoleController extends Controller
             ->latest('id')
             ->paginate(10);
 
-        return view('roles.index', compact('roles'));
+        $centres = $authUser->isMainDairyAdmin()
+            ? Centre::orderBy('name')->get()
+            : Centre::where('id', $authUser->activeCentreId())->get();
+
+        return view('roles.index', compact('roles', 'centres'));
     }
 
     public function create(Request $request): View

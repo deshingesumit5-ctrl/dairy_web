@@ -30,7 +30,7 @@
             @method('PUT')
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-orange-100 text-sm">
-                    <thead class="bg-orange-50/60 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                    <thead class="bg-orange-50/60 text-left text-xs font-semibold text-slate-600">
                         <tr>
                             <th class="px-4 py-3.5">Module</th>
                             <th class="px-4 py-3.5 text-center">View</th>

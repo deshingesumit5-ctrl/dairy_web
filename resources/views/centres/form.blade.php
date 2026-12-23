@@ -41,7 +41,7 @@
                         <option value="">-- Select Admin --</option>
                         @foreach ($admins as $admin)
                             <option value="{{ $admin->id }}" {{ (int) old('admin_user_id', $centre?->admin_user_id) === $admin->id ? 'selected' : '' }}>
-                                {{ $admin->name }} ({{ $admin->username ?? $admin->email }})
+                                {{ $admin->name }}
                             </option>
                         @endforeach
                     </select>

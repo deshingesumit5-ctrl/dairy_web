@@ -22,6 +22,37 @@ class ForgotPasswordController extends Controller
         return view('auth.forgot-password');
     }
 
+    public function directReset(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'exists:users,email'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=]).+$/',
+                'confirmed',
+            ],
+        ], [
+            'email.required' => 'Please enter your registered email address.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.exists' => 'No account found with this email address.',
+            'password.required' => 'Please enter a new password.',
+            'password.min' => 'Password must be at least 8 characters.',
+            'password.regex' => 'Password must include uppercase, lowercase, number, and special character.',
+            'password.confirmed' => 'Password confirmation does not match.',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->firstOrFail();
+        $user->update(['password' => Hash::make($validated['password'])]);
+
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        return redirect()->route('login')
+            ->with('success', 'Password reset successfully. Please login with your new password.');
+    }
+
     public function sendOtp(Request $request): RedirectResponse
     {
         $validated = $request->validate([

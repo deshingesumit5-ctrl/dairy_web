@@ -11,29 +11,29 @@ use Illuminate\View\View;
 
 class OrganizationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $organization = Organization::first();
+        $query = Organization::query()->orderBy('id', 'desc');
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('mobile', 'like', "%{$search}%")
+                  ->orWhere('city', 'like', "%{$search}%");
+            });
+        }
+        $organizations = $query->get();
 
-        return view('organizations.index', compact('organization'));
+        return view('organizations.index', compact('organizations'));
     }
 
-    public function create(): View|RedirectResponse
+    public function create(): View
     {
-        if (Organization::where('is_main_dairy', true)->exists()) {
-            return redirect()->route('organizations.index')
-                ->with('error', 'Only one Main Dairy organization is allowed per application instance.');
-        }
-
         return view('organizations.form', ['organization' => null]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        if (Organization::where('is_main_dairy', true)->exists()) {
-            return redirect()->route('organizations.index')
-                ->with('error', 'Duplicate organization prevented: Only one Main Dairy is allowed.');
-        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -108,5 +108,19 @@ class OrganizationController extends Controller
 
         return redirect()->route('organizations.index')
             ->with('success', 'Organization details updated successfully.');
+    }
+
+    public function destroy(Organization $organization): RedirectResponse
+    {
+        $oldValues = $organization->toArray();
+        if ($organization->logo_path) {
+            Storage::disk('public')->delete($organization->logo_path);
+        }
+        $organization->delete();
+
+        AuditLogger::log('organizations', 'delete', $oldValues['id'], $oldValues, null);
+
+        return redirect()->route('organizations.index')
+            ->with('success', 'Organization deleted successfully.');
     }
 }

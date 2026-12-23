@@ -5,10 +5,10 @@
 @section('content')
 <div class="mb-6">
     <h2 class="text-xl font-semibold text-slate-900">Forgot Password</h2>
-    <p class="mt-1 text-sm text-slate-500">Enter your registered email address to receive a 6-digit OTP.</p>
+    <p class="mt-1 text-sm text-slate-500">Enter your registered email and set a new password.</p>
 </div>
 
-<form method="POST" action="{{ route('password.send-otp') }}" class="space-y-5" data-prevent-double-submit novalidate id="forgot-form">
+<form method="POST" action="{{ route('password.direct-reset') }}" class="space-y-5" data-prevent-double-submit novalidate id="forgot-form">
     @csrf
 
     <div>
@@ -24,9 +24,31 @@
         <p id="email-client-error" class="mt-1.5 text-xs text-red-600 hidden"></p>
     </div>
 
+    <div>
+        <label for="password" class="block text-sm font-medium text-slate-700">
+            New Password <span class="text-red-500">*</span>
+        </label>
+        <input id="password" name="password" type="password" required
+            placeholder="Enter new password"
+            class="mt-1.5 block w-full rounded-xl border {{ $errors->has('password') ? 'border-red-400' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+        <p class="mt-1 text-xs text-slate-500">Minimum 8 characters with uppercase, lowercase, number, and special character.</p>
+        @error('password')
+            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div>
+        <label for="password_confirmation" class="block text-sm font-medium text-slate-700">
+            Confirm New Password <span class="text-red-500">*</span>
+        </label>
+        <input id="password_confirmation" name="password_confirmation" type="password" required
+            placeholder="Confirm new password"
+            class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+    </div>
+
     <button type="submit"
         class="w-full flex justify-center items-center rounded-xl bg-[#F97316] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/25 hover:bg-orange-600 focus:outline-none focus:ring-2 focus:ring-[#F97316] focus:ring-offset-2 transition">
-        Send 6-Digit OTP
+        Save
     </button>
 
     <div class="text-center">
