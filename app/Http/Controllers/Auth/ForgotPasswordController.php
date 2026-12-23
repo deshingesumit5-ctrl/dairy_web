@@ -107,16 +107,12 @@ class ForgotPasswordController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
-                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=]).+$/',
                 'confirmed',
             ],
         ], [
             'otp.required' => 'Please enter the 6-digit OTP.',
             'otp.digits' => 'OTP must be exactly 6 digits.',
             'password.required' => 'Please enter a new password.',
-            'password.min' => 'Password must be at least 8 characters.',
-            'password.regex' => 'Password must include uppercase, lowercase, number, and special character.',
             'password.confirmed' => 'Password confirmation does not match.',
         ]);
 
