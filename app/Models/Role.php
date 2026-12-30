@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Role extends Model
 {
@@ -12,8 +13,10 @@ class Role extends Model
         'name',
         'slug',
         'level',
+        'is_flexible',
         'centre_id',
         'description',
+        'permissions_json',
         'is_default',
         'is_active',
     ];
@@ -21,6 +24,8 @@ class Role extends Model
     protected function casts(): array
     {
         return [
+            'is_flexible' => 'boolean',
+            'permissions_json' => 'array',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
         ];
@@ -29,6 +34,11 @@ class Role extends Model
     public function centre(): BelongsTo
     {
         return $this->belongsTo(Centre::class);
+    }
+
+    public function centreUsers(): HasMany
+    {
+        return $this->hasMany(CentreUser::class);
     }
 
     public function permissions(): BelongsToMany

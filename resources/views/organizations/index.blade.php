@@ -1,258 +1,266 @@
 @extends('layouts.app')
 
-@section('title', 'Organization Master - Shriraj Dairy')
+@section('title', 'Organisation Details - Shriraj Dairy')
 
 @section('content')
-<div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900">Organization Master</h1>
-            <p class="text-sm text-slate-500">Manage dairy organizations and their configuration.</p>
-        </div>
-        @if (auth()->user()->hasPermission('organizations', 'add'))
-            <button type="button" onclick="openOrgModal()"
-               class="inline-flex items-center justify-center rounded-xl bg-[#F97316] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
-                + Add Organization
-            </button>
-        @endif
-    </div>
-
-    <div class="flex flex-col sm:flex-row gap-3">
-        <input type="text" id="org-search-input" value="{{ request('search') }}"
-               placeholder="Search by name, email, mobile, or city..."
-               class="w-full sm:max-w-sm rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-    </div>
-
-    <div class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-x-auto">
-        <table class="min-w-full divide-y divide-orange-100 text-sm" id="organizations-table">
-            <thead class="bg-orange-50/70 text-left text-xs font-semibold text-slate-600">
-                <tr>
-                    <th class="px-5 py-3.5">Organization Name</th>
-                    <th class="px-5 py-3.5">Email</th>
-                    <th class="px-5 py-3.5">Mobile</th>
-                    <th class="px-5 py-3.5">City</th>
-                    <th class="px-5 py-3.5">Status</th>
-                    <th class="px-5 py-3.5 text-right">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-orange-50">
-                @forelse ($organizations as $org)
-                    <tr class="hover:bg-orange-50/30 org-row"
-                        data-search="{{ strtolower($org->name . ' ' . $org->email . ' ' . $org->mobile . ' ' . $org->city) }}">
-                        <td class="px-5 py-3.5 font-semibold text-slate-900">
-                            <div class="flex items-center gap-3">
-                                @if ($org->logo_path)
-                                    <img src="{{ asset('storage/' . $org->logo_path) }}" alt="Logo"
-                                         class="h-8 w-8 rounded-lg object-cover border border-orange-100">
-                                @else
-                                    <div class="h-8 w-8 rounded-lg bg-orange-50 text-[#F97316] flex items-center justify-center font-bold text-xs border border-orange-100">
-                                        {{ strtoupper(substr($org->name, 0, 2)) }}
-                                    </div>
-                                @endif
-                                <span>{{ $org->name }}</span>
-                            </div>
-                        </td>
-                        <td class="px-5 py-3.5 text-slate-600">{{ $org->email }}</td>
-                        <td class="px-5 py-3.5 text-slate-600">{{ $org->mobile }}</td>
-                        <td class="px-5 py-3.5 text-slate-600">{{ $org->city }}</td>
-                        <td class="px-5 py-3.5">
-                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $org->status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-red-50 text-red-700 ring-1 ring-red-200' }}">
-                                {{ ucfirst($org->status) }}
-                            </span>
-                        </td>
-                        <td class="px-5 py-3.5 text-right">
-                            <div class="inline-flex items-center justify-end gap-2">
-                                @if (auth()->user()->hasPermission('organizations', 'edit'))
-                                    <button type="button"
-                                        onclick='openOrgModal(@json($org))'
-                                        title="Edit"
-                                        class="p-1.5 rounded-lg text-slate-500 hover:text-[#F97316] hover:bg-orange-50 transition">
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </button>
-                                @endif
-                                @if (auth()->user()->hasPermission('organizations', 'delete'))
-                                    <form method="POST" action="{{ route('organizations.destroy', $org) }}" class="inline"
-                                          onsubmit="return confirm('Delete this organization?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" title="Delete"
-                                            class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="px-5 py-10 text-center text-slate-500">No organizations found.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Add / Edit Organization Modal -->
-<div id="org-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl border border-orange-100 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
-        <div class="flex items-center justify-between px-5 py-3 border-b border-orange-100 shrink-0">
-            <h2 id="org-modal-title" class="text-base font-bold text-slate-900">Add Organization</h2>
-            <button type="button" onclick="closeOrgModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-orange-50 text-xl leading-none">&times;</button>
+<div class="space-y-5">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-50 text-[var(--color-primary)]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+            </span>
+            <h1 class="text-lg font-bold text-[var(--color-heading)]">Organisation Details</h1>
         </div>
 
-        <form id="org-modal-form" method="POST" action="{{ route('organizations.store') }}" enctype="multipart/form-data"
-              class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3" data-prevent-double-submit>
-            @csrf
-            <input type="hidden" name="_method" id="org-form-method" value="POST" disabled>
+        <div class="flex items-center gap-5 text-sm font-semibold text-[var(--color-heading)]">
+            @if (auth()->user()->hasPermission('users', 'view'))
+                <a href="{{ route('users.index') }}" class="inline-flex items-center gap-1.5 hover:text-[var(--color-primary)] transition">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>User Management</span>
+                </a>
+            @endif
+            @if (auth()->user()->hasPermission('roles', 'view'))
+                <a href="{{ route('roles.index') }}" class="inline-flex items-center gap-1.5 hover:text-[var(--color-primary)] transition">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Role Management</span>
+                </a>
+            @endif
+        </div>
+    </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div class="sm:col-span-2 lg:col-span-3">
-                    <label for="org_name" class="block text-xs font-medium text-slate-700">Organization Name <span class="text-red-500">*</span></label>
-                    <input id="org_name" name="name" type="text" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
+    @if ($organization)
+        <!-- Top 2-Column Cards: Organisation & Billing Info -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <!-- Organisation Card -->
+            <div class="sd-card overflow-hidden">
+                <div class="px-4 py-3 border-b border-[var(--color-border)]">
+                    <h2 class="text-sm font-bold text-[var(--color-heading)]">Organisation</h2>
                 </div>
-
-                <div>
-                    <label for="org_email" class="block text-xs font-medium text-slate-700">Email <span class="text-red-500">*</span></label>
-                    <input id="org_email" name="email" type="email" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_mobile" class="block text-xs font-medium text-slate-700">10-Digit Mobile <span class="text-red-500">*</span></label>
-                    <input id="org_mobile" name="mobile" type="text" pattern="\d{10}" maxlength="10" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_status" class="block text-xs font-medium text-slate-700">Status <span class="text-red-500">*</span></label>
-                    <select id="org_status" name="status" required
-                            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
-                </div>
-
-                <div class="sm:col-span-2 lg:col-span-3">
-                    <label for="org_address_line_1" class="block text-xs font-medium text-slate-700">Address Line 1 <span class="text-red-500">*</span></label>
-                    <input id="org_address_line_1" name="address_line_1" type="text" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div class="sm:col-span-2 lg:col-span-3">
-                    <label for="org_address_line_2" class="block text-xs font-medium text-slate-700">Address Line 2</label>
-                    <input id="org_address_line_2" name="address_line_2" type="text"
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_city" class="block text-xs font-medium text-slate-700">City <span class="text-red-500">*</span></label>
-                    <input id="org_city" name="city" type="text" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_state" class="block text-xs font-medium text-slate-700">State <span class="text-red-500">*</span></label>
-                    <input id="org_state" name="state" type="text" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_pin_code" class="block text-xs font-medium text-slate-700">6-Digit PIN Code <span class="text-red-500">*</span></label>
-                    <input id="org_pin_code" name="pin_code" type="text" pattern="\d{6}" maxlength="6" required
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_gst_number" class="block text-xs font-medium text-slate-700">GST Number</label>
-                    <input id="org_gst_number" name="gst_number" type="text"
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_registration_number" class="block text-xs font-medium text-slate-700">Registration Number</label>
-                    <input id="org_registration_number" name="registration_number" type="text"
-                           class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="org_logo" class="block text-xs font-medium text-slate-700">Logo (PNG/JPG/WEBP, max 2MB)</label>
-                    <input id="org_logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp"
-                           class="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#F97316] hover:file:bg-orange-100">
+                <div class="divide-y divide-[var(--color-border)] text-[13px]">
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Organisation Name</span>
+                        <span class="text-slate-900">{{ $organization->name }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Phone Number</span>
+                        <span class="text-slate-900">{{ $organization->mobile }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Address</span>
+                        <span class="text-slate-900">{{ collect([$organization->address_line_1, $organization->city, $organization->state])->filter()->implode(', ') }}</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-orange-100 flex justify-end gap-2.5">
-                <button type="button" onclick="closeOrgModal()" class="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-                <button type="submit" id="org-modal-submit" class="rounded-lg bg-[#F97316] px-5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
-                    Save Organization
-                </button>
+            <!-- Billing Info Card -->
+            <div class="sd-card overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
+                    <h2 class="text-sm font-bold text-[var(--color-heading)]">Billing Info</h2>
+                    @if (auth()->user()->hasPermission('organizations', 'edit'))
+                        <button type="button" onclick="openBillingModal()"
+                            class="text-xs font-semibold text-[var(--color-heading)] hover:text-[var(--color-primary)]">
+                            Edit
+                        </button>
+                    @endif
+                </div>
+                <div class="px-4 py-2.5 text-xs text-slate-600 border-b border-[var(--color-border)] bg-slate-50/60">
+                    After any purchase from Shriraj Dairy, the payment receipt will be created with the below mentioned details
+                </div>
+                <div class="divide-y divide-[var(--color-border)] text-[13px]">
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Name</span>
+                        <span class="text-slate-900">{{ $organization->name }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Address</span>
+                        <span class="text-slate-900">{{ collect([$organization->address_line_1, $organization->city])->filter()->implode(', ') }} ({{ $organization->pin_code }})</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Pincode</span>
+                        <span class="text-slate-900">{{ $organization->pin_code }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Phone Number</span>
+                        <span class="text-slate-900">{{ $organization->mobile }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">Email</span>
+                        <span class="text-slate-900">{{ $organization->email }}</span>
+                    </div>
+                    <div class="grid grid-cols-2 px-4 py-2.5">
+                        <span class="font-semibold text-slate-700">GSTIN</span>
+                        <span class="text-slate-900">{{ $organization->gst_number ?: '-' }}</span>
+                    </div>
+                </div>
             </div>
-        </form>
-    </div>
+        </div>
+
+        <!-- Bottom Cards: Vehicles, Vehicle Routes, Blocks -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+            <!-- Vehicles -->
+            <div class="sd-card overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)]">
+                    <h2 class="text-sm font-bold text-[var(--color-heading)]">Vehicles</h2>
+                    <span class="text-lg font-bold text-[var(--color-heading)] leading-none">+</span>
+                </div>
+                <table class="min-w-full border-collapse text-[13px]">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-700 border-b border-[var(--color-border)]">
+                        <tr>
+                            <th class="px-3 py-2 border-r border-[var(--color-border)]">Code</th>
+                            <th class="px-3 py-2 border-r border-[var(--color-border)]">Name</th>
+                            <th class="px-3 py-2">Number</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="3" class="px-3 py-3 text-slate-500">No Records Found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Vehicle Routes -->
+            <div class="sd-card overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)]">
+                    <h2 class="text-sm font-bold text-[var(--color-heading)]">Vehicle Routes</h2>
+                    <span class="text-lg font-bold text-[var(--color-heading)] leading-none">+</span>
+                </div>
+                <table class="min-w-full border-collapse text-[13px]">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-700 border-b border-[var(--color-border)]">
+                        <tr>
+                            <th class="px-3 py-2 border-r border-[var(--color-border)]">Code</th>
+                            <th class="px-3 py-2 border-r border-[var(--color-border)]">Name</th>
+                            <th class="px-3 py-2">Vehicles</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--color-border)]">
+                        @forelse ($vehicleRoutes as $vr)
+                            <tr>
+                                <td class="px-3 py-2 border-r border-[var(--color-border)]">VR-{{ $vr->id }}</td>
+                                <td class="px-3 py-2 border-r border-[var(--color-border)]">{{ $vr->name }}</td>
+                                <td class="px-3 py-2">-</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="px-3 py-3 text-slate-500">No Records Found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Blocks -->
+            <div class="sd-card overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)]">
+                    <h2 class="text-sm font-bold text-[var(--color-heading)]">Blocks</h2>
+                    <span class="text-lg font-bold text-[var(--color-heading)] leading-none">+</span>
+                </div>
+                <table class="min-w-full border-collapse text-[13px]">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-700 border-b border-[var(--color-border)]">
+                        <tr>
+                            <th class="px-3 py-2 border-r border-[var(--color-border)]">Code</th>
+                            <th class="px-3 py-2">Name</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[var(--color-border)]">
+                        @forelse ($blocks as $blk)
+                            <tr>
+                                <td class="px-3 py-2 border-r border-[var(--color-border)]">BLK-{{ $blk->id }}</td>
+                                <td class="px-3 py-2">{{ $blk->name }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="2" class="px-3 py-3 text-slate-500">No Records Found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Edit Billing Info Modal -->
+        <div id="billing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+            <div class="bg-white rounded-lg border border-[var(--color-border)] shadow-2xl w-full max-w-lg overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-3 bg-[var(--color-modal-header)] border-b border-[var(--color-border)]">
+                    <h3 class="text-sm font-bold text-slate-800">Edit Billing Info</h3>
+                    <button type="button" onclick="closeBillingModal()" class="text-slate-600 hover:text-slate-900 text-lg leading-none">&times;</button>
+                </div>
+                <form method="POST" action="{{ route('organizations.update', $organization) }}" class="p-4 space-y-3" data-prevent-double-submit>
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="status" value="{{ $organization->status }}">
+                    <input type="hidden" name="state" value="{{ $organization->state }}">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-medium text-slate-700">Name</label>
+                            <input name="name" type="text" required value="{{ $organization->name }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Address</label>
+                            <input name="address_line_1" type="text" required value="{{ $organization->address_line_1 }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">City</label>
+                            <input name="city" type="text" required value="{{ $organization->city }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Pincode</label>
+                            <input name="pin_code" type="text" required maxlength="6" value="{{ $organization->pin_code }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Phone Number</label>
+                            <input name="mobile" type="text" required maxlength="10" pattern="\d{10}"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
+                                   value="{{ $organization->mobile }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Email</label>
+                            <input name="email" type="email" required value="{{ $organization->email }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">GSTIN</label>
+                            <input name="gst_number" type="text" value="{{ $organization->gst_number }}"
+                                   class="mt-1 block w-full rounded border border-slate-300 px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-[var(--color-border)] flex justify-end gap-2">
+                        <button type="button" onclick="closeBillingModal()" class="rounded border border-slate-300 px-4 py-1.5 text-xs font-medium text-slate-700">Cancel</button>
+                        <button type="submit" class="rounded bg-[var(--color-primary)] px-5 py-1.5 text-xs font-semibold text-white">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <script>
+            function openBillingModal() {
+                document.getElementById('billing-modal').classList.remove('hidden');
+                document.getElementById('billing-modal').classList.add('flex');
+            }
+            function closeBillingModal() {
+                document.getElementById('billing-modal').classList.add('hidden');
+                document.getElementById('billing-modal').classList.remove('flex');
+            }
+        </script>
+    @else
+        <div class="sd-card p-6 text-center text-slate-600">
+            No organisation found.
+            @if (auth()->user()->hasPermission('organizations', 'add'))
+                <a href="{{ route('organizations.create') }}" class="ml-2 font-semibold text-[var(--color-primary)] hover:underline">+ Create Organisation</a>
+            @endif
+        </div>
+    @endif
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    const orgModal = document.getElementById('org-modal');
-    const orgForm = document.getElementById('org-modal-form');
-    const orgMethod = document.getElementById('org-form-method');
-    const orgTitle = document.getElementById('org-modal-title');
-    const orgSubmit = document.getElementById('org-modal-submit');
-
-    function openOrgModal(org = null) {
-        orgForm.reset();
-        orgForm.dataset.submitted = 'false';
-        if (org) {
-            orgTitle.textContent = 'Edit Organization';
-            orgSubmit.textContent = 'Update Organization';
-            orgForm.action = `/organizations/${org.id}`;
-            orgMethod.disabled = false;
-            orgMethod.value = 'PUT';
-            document.getElementById('org_name').value = org.name || '';
-            document.getElementById('org_email').value = org.email || '';
-            document.getElementById('org_mobile').value = org.mobile || '';
-            document.getElementById('org_address_line_1').value = org.address_line_1 || '';
-            document.getElementById('org_address_line_2').value = org.address_line_2 || '';
-            document.getElementById('org_city').value = org.city || '';
-            document.getElementById('org_state').value = org.state || '';
-            document.getElementById('org_pin_code').value = org.pin_code || '';
-            document.getElementById('org_status').value = org.status || 'active';
-            document.getElementById('org_gst_number').value = org.gst_number || '';
-            document.getElementById('org_registration_number').value = org.registration_number || '';
-        } else {
-            orgTitle.textContent = 'Add Organization';
-            orgSubmit.textContent = 'Save Organization';
-            orgForm.action = "{{ route('organizations.store') }}";
-            orgMethod.disabled = true;
-            document.getElementById('org_status').value = 'active';
-        }
-        orgModal.classList.remove('hidden');
-        orgModal.classList.add('flex');
-    }
-
-    function closeOrgModal() {
-        orgModal.classList.add('hidden');
-        orgModal.classList.remove('flex');
-    }
-
-    orgModal?.addEventListener('click', function (e) {
-        if (e.target === orgModal) closeOrgModal();
-    });
-
-    document.getElementById('org-search-input')?.addEventListener('input', function () {
-        const q = this.value.trim().toLowerCase();
-        document.querySelectorAll('.org-row').forEach(function (row) {
-            const text = row.dataset.search || '';
-            row.style.display = text.includes(q) ? '' : 'none';
-        });
-    });
-</script>
-@endpush

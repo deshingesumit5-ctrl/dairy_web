@@ -17,6 +17,7 @@ class RoleController extends Controller
         $authUser = $request->user();
 
         $roles = Role::with('centre')
+            ->withCount('centreUsers')
             ->when(! $authUser->isMainDairyAdmin(), function ($q) use ($authUser) {
                 $q->where(function ($sub) use ($authUser) {
                     $sub->where('level', 'main_dairy')
@@ -25,13 +26,14 @@ class RoleController extends Controller
                 });
             })
             ->latest('id')
-            ->paginate(10);
+            ->paginate(20);
 
+        $organization = \App\Models\Organization::first();
         $centres = $authUser->isMainDairyAdmin()
             ? Centre::orderBy('name')->get()
             : Centre::where('id', $authUser->activeCentreId())->get();
 
-        return view('roles.index', compact('roles', 'centres'));
+        return view('roles.index', compact('roles', 'centres', 'organization'));
     }
 
     public function create(Request $request): View
@@ -50,29 +52,24 @@ class RoleController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'level' => ['required', 'in:main_dairy,centre'],
+            'level' => ['required', 'string', 'max:100'],
+            'is_flexible' => ['nullable', 'boolean'],
             'centre_id' => ['nullable', 'exists:centres,id'],
             'description' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['required', 'boolean'],
+            'permissions_json' => ['nullable', 'array'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
-
-        if (! $authUser->isMainDairyAdmin()) {
-            if ($validated['level'] !== 'centre') {
-                abort(403, 'Centre Admin can only create Centre-level roles.');
-            }
-            if ((int) ($validated['centre_id'] ?? 0) !== (int) $authUser->activeCentreId()) {
-                abort(403, 'Centre Admin can only create roles for their own Centre.');
-            }
-        }
 
         $role = Role::create([
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name'], '_') . '_' . Str::random(4),
             'level' => $validated['level'],
-            'centre_id' => $validated['level'] === 'centre' ? ($validated['centre_id'] ?? null) : null,
+            'is_flexible' => (bool) ($validated['is_flexible'] ?? false),
+            'centre_id' => $validated['centre_id'] ?? null,
             'description' => $validated['description'] ?? null,
+            'permissions_json' => $validated['permissions_json'] ?? [],
             'is_default' => false,
-            'is_active' => (bool) $validated['is_active'],
+            'is_active' => (bool) ($validated['is_active'] ?? true),
         ]);
 
         AuditLogger::log('roles', 'create', $role->id, null, $role->toArray(), $role->centre_id);
@@ -104,15 +101,21 @@ class RoleController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'level' => ['sometimes', 'required', 'string', 'max:100'],
+            'is_flexible' => ['nullable', 'boolean'],
             'description' => ['nullable', 'string', 'max:255'],
-            'is_active' => ['required', 'boolean'],
+            'permissions_json' => ['nullable', 'array'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
 
         $oldValues = $role->toArray();
         $role->update([
             'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'is_active' => (bool) $validated['is_active'],
+            'level' => $validated['level'] ?? $role->level,
+            'is_flexible' => (bool) ($validated['is_flexible'] ?? false),
+            'description' => $validated['description'] ?? $role->description,
+            'permissions_json' => $validated['permissions_json'] ?? [],
+            'is_active' => (bool) ($validated['is_active'] ?? true),
         ]);
 
         AuditLogger::log('roles', 'update', $role->id, $oldValues, $role->fresh()->toArray(), $role->centre_id);

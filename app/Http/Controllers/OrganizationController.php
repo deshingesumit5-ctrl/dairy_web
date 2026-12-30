@@ -13,18 +13,11 @@ class OrganizationController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Organization::query()->orderBy('id', 'desc');
-        if ($search = $request->input('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('mobile', 'like', "%{$search}%")
-                  ->orWhere('city', 'like', "%{$search}%");
-            });
-        }
-        $organizations = $query->get();
+        $organization = Organization::first();
+        $blocks = \App\Models\Block::orderBy('name')->get();
+        $vehicleRoutes = \App\Models\VehicleRoute::orderBy('name')->get();
 
-        return view('organizations.index', compact('organizations'));
+        return view('organizations.index', compact('organization', 'blocks', 'vehicleRoutes'));
     }
 
     public function create(): View

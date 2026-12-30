@@ -5,7 +5,42 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+:root {
+    --color-primary: #4AA99A;
+    --color-primary-hover: #3d8e81;
+    --color-modal-header: #B2DBD5;
+    --color-heading: #3B3A7A;
+    --color-bg: #F1F4F7;
+    --color-card: #FFFFFF;
+    --color-border: #E2E8F0;
+}
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Hind', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background-color: var(--color-bg);
+}
+
+.sd-heading {
+    color: var(--color-heading);
+}
+
+.sd-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+}
+
+.sd-btn-primary {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+.sd-btn-primary:hover {
+    background-color: var(--color-primary-hover);
 }

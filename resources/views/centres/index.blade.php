@@ -1,234 +1,170 @@
 @extends('layouts.app')
 
-@section('title', 'Centre Master - Shriraj Dairy')
+@section('title', 'Centres List - Shriraj Dairy')
 
 @section('content')
-<div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900">Centre Master</h1>
-            <p class="text-sm text-slate-500">Manage dairy centres, user limits, and centre admins.</p>
+@php
+    $sortLink = function (string $column, string $label) use ($sort, $direction) {
+        $nextDir = ($sort === $column && $direction === 'asc') ? 'desc' : 'asc';
+        $url = request()->fullUrlWithQuery(['sort' => $column, 'direction' => $nextDir]);
+        $arrow = $sort === $column ? ($direction === 'asc' ? '↑' : '↓') : '⇅';
+        return '<a href="' . e($url) . '" class="inline-flex items-center gap-1 hover:text-[var(--color-primary)]">' . e($label) . '<span class="text-[11px] text-slate-400">' . $arrow . '</span></a>';
+    };
+@endphp
+
+<div class="space-y-4">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-50 text-[var(--color-primary)]">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+            </span>
+            <h1 class="text-lg font-bold text-[var(--color-heading)]">Centres List</h1>
         </div>
+
         @if (auth()->user()->hasPermission('centres', 'add'))
             <button type="button" onclick="openCentreModal()"
-               class="inline-flex items-center justify-center rounded-xl bg-[#F97316] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
-                + Add Centre
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-heading)] hover:text-[var(--color-primary)] transition">
+                <span>+ Add New Center</span>
             </button>
         @endif
     </div>
 
-    <div class="flex gap-2 max-w-md">
-        <input type="text" id="centre-search-input" value="{{ $search }}" placeholder="Search by code, name, or city..."
-               class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-    </div>
+    <!-- Filters -->
+    <form method="GET" action="{{ route('centres.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+        <input type="hidden" name="search" value="{{ $search }}">
 
-    <div class="bg-white rounded-2xl border border-orange-100 shadow-sm overflow-hidden">
+        <div class="flex items-center gap-2">
+            <label for="filter_block" class="text-xs font-medium text-slate-600 whitespace-nowrap">Block :</label>
+            <select id="filter_block" name="block_id" onchange="this.form.submit()"
+                class="flex-1 rounded border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                <option value="">All</option>
+                @foreach ($blocks as $blk)
+                    <option value="{{ $blk->id }}" {{ (string) $blockId === (string) $blk->id ? 'selected' : '' }}>{{ $blk->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filter_cc" class="text-xs font-medium text-slate-600 whitespace-nowrap">Chilling Center :</label>
+            <select id="filter_cc" name="chilling_center_id" onchange="this.form.submit()"
+                class="flex-1 rounded border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                <option value="">All</option>
+                @foreach ($chillingCenters as $cc)
+                    <option value="{{ $cc->id }}" {{ (string) $chillingCenterId === (string) $cc->id ? 'selected' : '' }}>{{ $cc->name }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <label for="filter_vr" class="text-xs font-medium text-slate-600 whitespace-nowrap">Vehicle Route :</label>
+            <select id="filter_vr" name="vehicle_route_id" onchange="this.form.submit()"
+                class="flex-1 rounded border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+                <option value="">All</option>
+                @foreach ($vehicleRoutes as $vr)
+                    <option value="{{ $vr->id }}" {{ (string) $vehicleRouteId === (string) $vr->id ? 'selected' : '' }}>{{ $vr->name }}</option>
+                @endforeach
+            </select>
+        </div>
+    </form>
+
+    <!-- Table Card -->
+    <div class="sd-card overflow-hidden">
+        <!-- Card Top Bar with Search -->
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-[var(--color-border)] bg-white">
+            <span class="text-sm font-semibold text-[var(--color-heading)]">Centers</span>
+            <form method="GET" action="{{ route('centres.index') }}" class="flex items-center gap-2">
+                <input type="hidden" name="block_id" value="{{ $blockId }}">
+                <input type="hidden" name="chilling_center_id" value="{{ $chillingCenterId }}">
+                <input type="hidden" name="vehicle_route_id" value="{{ $vehicleRouteId }}">
+                <input type="text" name="search" value="{{ $search }}" placeholder="Search"
+                    class="w-48 sm:w-64 rounded border border-slate-300 bg-white px-3 py-1 text-sm focus:border-[var(--color-primary)] focus:outline-none">
+            </form>
+        </div>
+
+        <!-- Compact Bordered Table -->
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-orange-100 text-sm">
-                <thead class="bg-orange-50/60 text-left text-xs font-semibold text-slate-600">
+            <table class="min-w-full border-collapse text-[13px]">
+                <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-700 border-b border-[var(--color-border)]">
                     <tr>
-                        <th class="px-4 py-3.5">Code</th>
-                        <th class="px-4 py-3.5">Centre Name</th>
-                        <th class="px-4 py-3.5">Centre Admin</th>
-                        <th class="px-4 py-3.5">Users (Active / Limit)</th>
-                        <th class="px-4 py-3.5">Status</th>
-                        <th class="px-4 py-3.5 text-right">Actions</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('centre_code', 'Code') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('name_marathi', 'Name (mother tongue)') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('name', 'Name English') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('village', 'Village') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('taluka', 'Taluka') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('district', 'District') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">Centre Admin</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">Users</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('created_at', 'Created') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">{!! $sortLink('collection_type', 'Type') !!}</th>
+                        <th class="px-3 py-2 border-r border-[var(--color-border)] whitespace-nowrap">Status</th>
+                        <th class="px-3 py-2 whitespace-nowrap">Subscription</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-[var(--color-border)]">
                     @forelse ($centres as $centre)
-                        <tr class="hover:bg-orange-50/30 centre-row"
-                            data-search="{{ strtolower($centre->centre_code . ' ' . $centre->name . ' ' . ($centre->city ?? '') . ' ' . ($centre->adminUser?->name ?? '')) }}">
-                            <td class="px-4 py-3.5 font-mono font-semibold text-[#F97316]">{{ $centre->centre_code }}</td>
-                            <td class="px-4 py-3.5 font-medium text-slate-900">{{ $centre->name }}</td>
-                            <td class="px-4 py-3.5 text-slate-600">{{ $centre->adminUser?->name ?? 'Unassigned' }}</td>
-                            <td class="px-4 py-3.5">
+                        <tr onclick="window.location='{{ route('centres.show', $centre) }}'"
+                            class="hover:bg-teal-50/40 cursor-pointer transition">
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] font-mono font-semibold text-[var(--color-primary)] whitespace-nowrap">
+                                {{ $centre->centre_code }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-800 whitespace-nowrap">
+                                {{ $centre->name_marathi ?: '-' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] font-medium text-slate-900 whitespace-nowrap">
+                                {{ $centre->name }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-700 whitespace-nowrap">
+                                {{ $centre->village ?: '-' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-700 whitespace-nowrap">
+                                {{ $centre->taluka ?: '-' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-700 whitespace-nowrap">
+                                {{ $centre->district ?: '-' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-700 whitespace-nowrap">
+                                {{ $centre->adminUser?->name ?? 'Unassigned' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] whitespace-nowrap">
                                 <span class="font-semibold text-slate-800">{{ $centre->activeUserCount() }}</span>
                                 <span class="text-slate-400">/ {{ $centre->user_limit }}</span>
-                                <span class="ml-1 text-xs text-slate-500">({{ $centre->availableSlots() }} left)</span>
                             </td>
-                            <td class="px-4 py-3.5">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $centre->status === 'active' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-red-50 text-red-700 ring-1 ring-red-200' }}">
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-600 whitespace-nowrap">
+                                {{ $centre->created_at?->format('d/m/Y') }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] text-slate-700 whitespace-nowrap">
+                                {{ $centre->chilling_center_id ? 'CC' : 'VLC' }}
+                            </td>
+                            <td class="px-3 py-1.5 border-r border-[var(--color-border)] whitespace-nowrap">
+                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $centre->status === 'active' ? 'bg-teal-50 text-[var(--color-primary)]' : 'bg-red-50 text-red-600' }}">
                                     {{ ucfirst($centre->status) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3.5 text-right">
-                                <div class="inline-flex items-center justify-end gap-2">
-                                    @if (auth()->user()->hasPermission('centres', 'edit'))
-                                        <button type="button" onclick='openCentreModal(@json($centre))' title="Edit"
-                                            class="p-1.5 rounded-lg text-slate-500 hover:text-[#F97316] hover:bg-orange-50 transition">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                            </svg>
-                                        </button>
-                                    @endif
-                                    @if (auth()->user()->hasPermission('centres', 'delete'))
-                                        <form method="POST" action="{{ route('centres.destroy', $centre) }}" class="inline"
-                                              onsubmit="return confirm('Delete this centre?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" title="Delete"
-                                                class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
-                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
+                            <td class="px-3 py-1.5 whitespace-nowrap">
+                                <span class="text-xs font-medium {{ $centre->status === 'active' ? 'text-[var(--color-primary)]' : 'text-red-600' }}">
+                                    {{ ucfirst($centre->status) }}
+                                </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-slate-500">No centres found.</td>
+                            <td colspan="12" class="px-4 py-8 text-center text-slate-500">No centres found.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+
         @if ($centres->hasPages())
-            <div class="px-4 py-3 border-t border-orange-100">{{ $centres->links() }}</div>
+            <div class="px-4 py-2.5 border-t border-[var(--color-border)] bg-white">
+                {{ $centres->links() }}
+            </div>
         @endif
     </div>
 </div>
 
-<!-- Add / Edit Centre Modal -->
-<div id="centre-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
-    <div class="bg-white rounded-2xl border border-orange-100 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-orange-100">
-            <h2 id="centre-modal-title" class="text-lg font-bold text-slate-900">Add New Centre</h2>
-            <button type="button" onclick="closeCentreModal()" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-orange-50 text-xl leading-none">&times;</button>
-        </div>
-
-        <form id="centre-modal-form" method="POST" action="{{ route('centres.store') }}" class="flex-1 overflow-y-auto p-6 space-y-4" data-prevent-double-submit>
-            @csrf
-            <input type="hidden" name="_method" id="centre-form-method" value="POST" disabled>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="centre_code" class="block text-sm font-medium text-slate-700">Centre Code <span class="text-red-500">*</span></label>
-                    <input id="centre_code" name="centre_code" type="text" required value="{{ $suggestedCode }}"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_name" class="block text-sm font-medium text-slate-700">Centre Name <span class="text-red-500">*</span></label>
-                    <input id="centre_name" name="name" type="text" required
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_admin_id" class="block text-sm font-medium text-slate-700">Centre Admin</label>
-                    <select id="centre_admin_id" name="admin_user_id"
-                            class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                        <option value="">-- Select Admin --</option>
-                        @foreach ($admins as $admin)
-                            <option value="{{ $admin->id }}">{{ $admin->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label for="centre_user_limit" class="block text-sm font-medium text-slate-700">Active User Limit <span class="text-red-500">*</span></label>
-                    <input id="centre_user_limit" name="user_limit" type="number" min="1" max="10000" required value="10"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_email" class="block text-sm font-medium text-slate-700">Email</label>
-                    <input id="centre_email" name="email" type="email"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_mobile" class="block text-sm font-medium text-slate-700">10-Digit Mobile</label>
-                    <input id="centre_mobile" name="mobile" type="text" pattern="\d{10}" maxlength="10"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_city" class="block text-sm font-medium text-slate-700">City</label>
-                    <input id="centre_city" name="city" type="text"
-                           class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="centre_status" class="block text-sm font-medium text-slate-700">Status <span class="text-red-500">*</span></label>
-                    <select id="centre_status" name="status" required
-                            class="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
-                        <option value="active">Active</option>
-                        <option value="inactive">Inactive</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="pt-4 border-t border-orange-100 flex justify-end gap-3">
-                <button type="button" onclick="closeCentreModal()" class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-                <button type="submit" id="centre-modal-submit" class="rounded-xl bg-[#F97316] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-600 transition">
-                    Save Centre
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+@include('centres._modal')
 @endsection
-
-@push('scripts')
-<script>
-    const centreModal = document.getElementById('centre-modal');
-    const centreForm = document.getElementById('centre-modal-form');
-    const centreMethod = document.getElementById('centre-form-method');
-    const centreTitle = document.getElementById('centre-modal-title');
-    const centreSubmit = document.getElementById('centre-modal-submit');
-
-    function openCentreModal(centre = null) {
-        centreForm.reset();
-        centreForm.dataset.submitted = 'false';
-        if (centre) {
-            centreTitle.textContent = 'Edit Centre';
-            centreSubmit.textContent = 'Update Centre';
-            centreForm.action = `/centres/${centre.id}`;
-            centreMethod.disabled = false;
-            centreMethod.value = 'PUT';
-            document.getElementById('centre_code').value = centre.centre_code || '';
-            document.getElementById('centre_name').value = centre.name || '';
-            document.getElementById('centre_admin_id').value = centre.admin_user_id || '';
-            document.getElementById('centre_user_limit').value = centre.user_limit || 10;
-            document.getElementById('centre_email').value = centre.email || '';
-            document.getElementById('centre_mobile').value = centre.mobile || '';
-            document.getElementById('centre_city').value = centre.city || '';
-            document.getElementById('centre_status').value = centre.status || 'active';
-        } else {
-            centreTitle.textContent = 'Add New Centre';
-            centreSubmit.textContent = 'Save Centre';
-            centreForm.action = "{{ route('centres.store') }}";
-            centreMethod.disabled = true;
-            document.getElementById('centre_code').value = "{{ $suggestedCode }}";
-            document.getElementById('centre_user_limit').value = 10;
-            document.getElementById('centre_admin_id').value = '';
-            document.getElementById('centre_status').value = 'active';
-        }
-        document.getElementById('centre_admin_id').dispatchEvent(new Event('change'));
-        document.getElementById('centre_status').dispatchEvent(new Event('change'));
-        centreModal.classList.remove('hidden');
-        centreModal.classList.add('flex');
-    }
-
-    function closeCentreModal() {
-        centreModal.classList.add('hidden');
-        centreModal.classList.remove('flex');
-    }
-
-    centreModal?.addEventListener('click', function (e) {
-        if (e.target === centreModal) closeCentreModal();
-    });
-
-    document.getElementById('centre-search-input')?.addEventListener('input', function () {
-        const q = this.value.trim().toLowerCase();
-        document.querySelectorAll('.centre-row').forEach(function (row) {
-            const text = row.dataset.search || '';
-            row.style.display = text.includes(q) ? '' : 'none';
-        });
-    });
-</script>
-@endpush

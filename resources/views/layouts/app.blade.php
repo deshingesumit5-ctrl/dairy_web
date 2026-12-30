@@ -6,13 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Shriraj Dairy Management System')</title>
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="min-h-screen bg-[var(--color-bg)] text-slate-800 antialiased text-[14px]">
 
     @if (session('success'))
-        <div id="toast-success" class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-white border-l-4 border-emerald-500 shadow-lg rounded-xl px-4 py-3 text-sm text-slate-700 max-w-sm">
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 font-bold">✓</span>
+        <div id="toast-success" class="fixed top-4 right-4 z-50 flex items-center gap-3 bg-white border-l-4 border-[var(--color-primary)] shadow-lg rounded-xl px-4 py-3 text-sm text-slate-700 max-w-sm">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-teal-50 text-[var(--color-primary)] font-bold">✓</span>
             <span>{{ session('success') }}</span>
             <button type="button" onclick="this.parentElement.remove()" class="ml-2 text-slate-400 hover:text-slate-600">&times;</button>
         </div>
@@ -28,107 +31,181 @@
 
     @php
         $authUser = auth()->user();
-        $navItems = [
-            ['route' => 'dashboard', 'pattern' => 'dashboard', 'label' => 'Dashboard', 'show' => true],
-            ['route' => 'organizations.index', 'pattern' => 'organizations.*', 'label' => 'Organization', 'show' => $authUser->hasPermission('organizations', 'view')],
-            ['route' => 'centres.index', 'pattern' => 'centres.*', 'label' => 'Centres', 'show' => $authUser->hasPermission('centres', 'view')],
-            ['route' => 'users.index', 'pattern' => 'users.*', 'label' => 'Users', 'show' => $authUser->hasPermission('users', 'view') && $authUser->hasCentreFeature('users')],
-            ['route' => 'roles.index', 'pattern' => 'roles.*', 'label' => 'Roles', 'show' => $authUser->hasPermission('roles', 'view') && $authUser->hasCentreFeature('roles')],
-            ['route' => 'permissions.index', 'pattern' => 'permissions.*', 'label' => 'Permissions', 'show' => $authUser->hasPermission('permissions', 'view')],
-            ['route' => 'centre-features.index', 'pattern' => 'centre-features.*', 'label' => 'Features', 'show' => $authUser->hasPermission('centre_features', 'view')],
-            ['route' => 'audit-logs.index', 'pattern' => 'audit-logs.*', 'label' => 'Audit Logs', 'show' => $authUser->hasPermission('audit_logs', 'view') && $authUser->hasCentreFeature('audit_logs')],
+        $mainItems = [
+            [
+                'route' => 'dashboard',
+                'pattern' => 'dashboard',
+                'label' => 'Dashboard',
+                'show' => true,
+                'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+            ],
+            [
+                'route' => 'farmers.index',
+                'pattern' => 'farmers.*',
+                'label' => 'Farmers',
+                'show' => true,
+                'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+            ],
+            [
+                'route' => 'centre-features.index',
+                'pattern' => 'centre-features.*',
+                'label' => 'Features',
+                'show' => $authUser->hasPermission('centre_features', 'view'),
+                'icon' => 'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z',
+            ],
+            [
+                'route' => 'audit-logs.index',
+                'pattern' => 'audit-logs.*',
+                'label' => 'Audit Logs',
+                'show' => $authUser->hasPermission('audit_logs', 'view') && $authUser->hasCentreFeature('audit_logs'),
+                'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+            ],
         ];
+
+        $canViewCentres = $authUser->hasPermission('centres', 'view');
+        $canViewOrgs = $authUser->hasPermission('organizations', 'view');
+        $showSettings = $canViewCentres || $canViewOrgs;
+        $settingsActive = request()->routeIs('centres.*') || request()->routeIs('organizations.*');
 
         $switchableCentres = $authUser->isMainDairyAdmin()
             ? \App\Models\Centre::where('status', 'active')->orderBy('name')->get()
             : $authUser->centres()->wherePivot('is_active', true)->where('centres.status', 'active')->orderBy('centres.name')->get();
+
+        $activeCentre = $switchableCentres->firstWhere('id', (int) session('active_centre_id'));
     @endphp
 
-    <!-- Top Navigation Bar (Laptop & Mobile Header) -->
-    <header class="sticky top-0 z-30 bg-white border-b border-orange-100 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex h-16 items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <!-- Mobile Hamburger (opens LEFT sidebar) -->
-                    <button type="button" id="mobile-menu-btn" aria-label="Open menu"
-                        class="lg:hidden inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-orange-50 hover:text-[#F97316] focus:outline-none">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <div class="min-h-screen flex bg-[var(--color-bg)]">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 hidden lg:hidden"></div>
+
+        <!-- Left Sidebar -->
+        <aside id="app-sidebar"
+            class="fixed inset-y-0 left-0 z-50 w-60 bg-white border-r border-[var(--color-border)] flex flex-col transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-all duration-200 ease-in-out shrink-0">
+            <!-- Brand Header -->
+            <div class="h-14 px-4 flex items-center justify-between border-b border-[var(--color-border)]">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
+                    <div class="h-8 w-8 rounded-lg bg-[var(--color-primary)] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm">
+                        SD
+                    </div>
+                    <span class="sidebar-label font-bold text-[var(--color-heading)] text-base tracking-tight whitespace-nowrap">
+                        Shriraj Dairy
+                    </span>
+                </a>
+                <button type="button" id="mobile-sidebar-close" aria-label="Close menu"
+                    class="lg:hidden p-1 rounded-lg text-slate-500 hover:bg-slate-100 text-xl leading-none">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 py-4 pr-3 pl-2 space-y-1 overflow-y-auto">
+                @foreach ($mainItems as $item)
+                    @if ($item['show'])
+                        @php $isActive = request()->routeIs($item['pattern']); @endphp
+                        <a href="{{ route($item['route']) }}"
+                           class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition rounded-r-full {{ $isActive ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-slate-600 hover:bg-teal-50/70 hover:text-[var(--color-primary)]' }}">
+                            <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                            </svg>
+                            <span class="sidebar-label whitespace-nowrap">{{ $item['label'] }}</span>
+                        </a>
+                    @endif
+                @endforeach
+
+                @if ($showSettings)
+                    <div class="pt-1">
+                        <button type="button" id="settings-menu-toggle"
+                            class="w-full flex items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium rounded-r-full transition {{ $settingsActive ? 'text-[var(--color-primary)] bg-teal-50/70' : 'text-slate-600 hover:bg-teal-50/70 hover:text-[var(--color-primary)]' }}">
+                            <span class="flex items-center gap-3">
+                                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span class="sidebar-label whitespace-nowrap">Settings</span>
+                            </span>
+                            <svg id="settings-chevron" class="h-4 w-4 shrink-0 transition-transform {{ $settingsActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <div id="settings-submenu" class="mt-1 space-y-1 {{ $settingsActive ? '' : 'hidden' }}">
+                            @if ($canViewCentres)
+                                <a href="{{ route('centres.index') }}"
+                                   class="flex items-center gap-2 pl-9 pr-3 py-2 text-sm font-medium rounded-r-full transition {{ request()->routeIs('centres.*') ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-slate-600 hover:bg-teal-50/70 hover:text-[var(--color-primary)]' }}">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-current shrink-0"></span>
+                                    <span class="sidebar-label whitespace-nowrap">Centre Master</span>
+                                </a>
+                            @endif
+                            @if ($canViewOrgs)
+                                <a href="{{ route('organizations.index') }}"
+                                   class="flex items-center gap-2 pl-9 pr-3 py-2 text-sm font-medium rounded-r-full transition {{ request()->routeIs('organizations.*') ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-slate-600 hover:bg-teal-50/70 hover:text-[var(--color-primary)]' }}">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-current shrink-0"></span>
+                                    <span class="sidebar-label whitespace-nowrap">Organisation</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-3 border-t border-[var(--color-border)] text-xs text-slate-500 sidebar-label">
+                Shriraj Dairy &copy; {{ date('Y') }}
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-30 h-14 bg-white border-b border-[var(--color-border)] px-4 sm:px-6 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <!-- Hamburger (toggles sidebar on desktop & mobile) -->
+                    <button type="button" id="sidebar-toggle-btn" aria-label="Toggle sidebar"
+                        class="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-teal-50 hover:text-[var(--color-primary)] focus:outline-none">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
 
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0">
-                        <div class="h-9 w-9 rounded-xl bg-[#F97316] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                            SD
-                        </div>
-                        <span class="font-bold text-slate-900 text-base tracking-tight hidden sm:inline">
-                            Shriraj Dairy
-                        </span>
-                    </a>
-
-                    <!-- Laptop Horizontal Navigation -->
-                    <nav class="hidden lg:flex items-center gap-1 ml-4">
-                        @foreach ($navItems as $item)
-                            @if ($item['show'])
-                                <a href="{{ route($item['route']) }}"
-                                   class="px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap {{ request()->routeIs($item['pattern']) ? 'bg-orange-50 text-[#F97316]' : 'text-slate-600 hover:text-[#F97316] hover:bg-orange-50/60' }}">
-                                    {{ $item['label'] }}
-                                </a>
-                            @endif
-                        @endforeach
-                    </nav>
-                </div>
-
-                <div class="flex items-center gap-3">
                     @if ($switchableCentres->isNotEmpty())
-                        <form method="POST" action="{{ route('centres.switch') }}" class="hidden sm:block">
+                        <form method="POST" action="{{ route('centres.switch') }}" class="min-w-0">
                             @csrf
                             <select name="centre_id" onchange="this.form.submit()"
-                                class="rounded-lg border border-orange-200 bg-orange-50/50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#F97316] focus:outline-none">
+                                class="max-w-xs sm:max-w-md truncate rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none">
                                 <option value="" disabled {{ !session('active_centre_id') ? 'selected' : '' }}>Select Centre</option>
                                 @foreach ($switchableCentres as $c)
                                     <option value="{{ $c->id }}" {{ (int) session('active_centre_id') === $c->id ? 'selected' : '' }}>
-                                        {{ $c->name }} ({{ $c->centre_code }})
+                                        [{{ $c->centre_code }}] {{ $c->name }}
                                     </option>
                                 @endforeach
                             </select>
                         </form>
+                    @elseif ($activeCentre)
+                        <span class="text-xs font-semibold text-[var(--color-heading)] truncate">
+                            [{{ $activeCentre->centre_code }}] {{ $activeCentre->name }}
+                        </span>
                     @endif
+                </div>
 
-                    <!-- Notification Bell Icon -->
-                    <div class="relative" id="notification-menu-wrapper">
-                        <button type="button" id="notification-menu-btn" aria-label="Notifications"
-                            class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-orange-100 bg-orange-50/40 text-slate-600 hover:bg-orange-50 hover:text-[#F97316] focus:outline-none transition">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                            </svg>
-                        </button>
-                        <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-white border border-orange-100 shadow-lg py-3 px-4 z-50">
-                            <p class="text-xs font-semibold text-slate-800 mb-1">Notifications</p>
-                            <p class="text-xs text-slate-500">No new notifications.</p>
-                        </div>
-                    </div>
-
-                    <!-- Profile Icon & Dropdown -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <!-- User Avatar Menu -->
                     <div class="relative" id="profile-menu-wrapper">
                         <button type="button" id="profile-menu-btn" aria-label="Profile menu"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-orange-50 border border-orange-200 text-[#F97316] hover:bg-[#F97316] hover:text-white focus:outline-none transition">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-slate-100 border border-slate-200 text-[var(--color-heading)] font-semibold text-sm hover:bg-[var(--color-primary)] hover:text-white focus:outline-none transition">
+                            {{ strtoupper(substr($authUser->name, 0, 1)) }}
                         </button>
 
-                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-white border border-orange-100 shadow-lg py-2.5 z-50">
-                            <div class="px-5 py-3 border-b border-orange-100">
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-white border border-[var(--color-border)] shadow-lg py-2 z-50">
+                            <div class="px-4 py-2.5 border-b border-[var(--color-border)]">
                                 <p class="text-sm font-semibold text-slate-900">{{ $authUser->name }}</p>
-                                <p class="text-[11px] font-medium text-[#F97316] uppercase tracking-wide mt-0.5">
+                                <p class="text-[11px] font-medium text-[var(--color-primary)] uppercase tracking-wide mt-0.5">
                                     {{ str_replace('_', ' ', $authUser->user_type) }}
                                 </p>
                             </div>
                             <form method="POST" action="{{ route('logout') }}" data-prevent-double-submit class="p-1.5">
                                 @csrf
                                 <button type="submit"
-                                    class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-orange-50 transition text-left">
+                                    class="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition text-left">
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                                     </svg>
@@ -138,60 +215,59 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </header>
+            </header>
 
-    <!-- Mobile LEFT Sidebar Drawer -->
-    <div id="mobile-sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 hidden lg:hidden"></div>
-    <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform -translate-x-full transition-transform duration-200 ease-in-out lg:hidden flex flex-col">
-        <div class="flex items-center justify-between px-4 h-16 border-b border-orange-100">
-            <div class="flex items-center gap-2">
-                <div class="h-8 w-8 rounded-lg bg-[#F97316] text-white flex items-center justify-center font-bold text-xs">SD</div>
-                <span class="font-bold text-slate-900">Shriraj Dairy</span>
-            </div>
-            <button type="button" id="mobile-sidebar-close" aria-label="Close menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-orange-50 hover:text-[#F97316] text-xl leading-none">
-                &times;
-            </button>
+            <!-- Page Content -->
+            <main class="flex-1 p-4 sm:p-6">
+                @yield('content')
+            </main>
         </div>
-        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-            @foreach ($navItems as $item)
-                @if ($item['show'])
-                    <a href="{{ route($item['route']) }}"
-                       class="block px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs($item['pattern']) ? 'bg-orange-50 text-[#F97316]' : 'text-slate-600 hover:bg-orange-50/60 hover:text-[#F97316]' }}">
-                        {{ $item['label'] }}
-                    </a>
-                @endif
-            @endforeach
-        </nav>
-        <div class="p-4 border-t border-orange-100 text-xs text-slate-500">
-            Signed in as <strong class="text-slate-700">{{ $authUser->name }}</strong>
-        </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        @yield('content')
-    </main>
+    </div>
 
     <script>
-        const menuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const toggleBtn = document.getElementById('sidebar-toggle-btn');
         const closeBtn = document.getElementById('mobile-sidebar-close');
-        const sidebar = document.getElementById('mobile-sidebar');
-        const backdrop = document.getElementById('mobile-sidebar-backdrop');
+        const settingsToggle = document.getElementById('settings-menu-toggle');
+        const settingsSubmenu = document.getElementById('settings-submenu');
+        const settingsChevron = document.getElementById('settings-chevron');
 
-        function openSidebar() {
-            sidebar?.classList.remove('-translate-x-full');
-            backdrop?.classList.remove('hidden');
+        function isDesktop() {
+            return window.innerWidth >= 1024;
         }
-        function closeSidebar() {
+
+        toggleBtn?.addEventListener('click', function () {
+            if (isDesktop()) {
+                sidebar.classList.toggle('lg:hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            }
+        });
+
+        function closeMobileSidebar() {
             sidebar?.classList.add('-translate-x-full');
             backdrop?.classList.add('hidden');
         }
 
-        menuBtn?.addEventListener('click', openSidebar);
-        closeBtn?.addEventListener('click', closeSidebar);
-        backdrop?.addEventListener('click', closeSidebar);
+        closeBtn?.addEventListener('click', closeMobileSidebar);
+        backdrop?.addEventListener('click', closeMobileSidebar);
+
+        settingsToggle?.addEventListener('click', function () {
+            settingsSubmenu?.classList.toggle('hidden');
+            settingsChevron?.classList.toggle('rotate-180');
+        });
+
+        const profileBtn = document.getElementById('profile-menu-btn');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        profileBtn?.addEventListener('click', function (e) {
+            e.stopPropagation();
+            profileDropdown?.classList.toggle('hidden');
+        });
+        document.addEventListener('click', function () {
+            profileDropdown?.classList.add('hidden');
+        });
 
         document.querySelectorAll('form[data-prevent-double-submit]').forEach(function (form) {
             form.addEventListener('submit', function (e) {
@@ -199,129 +275,14 @@
                     e.preventDefault();
                     return;
                 }
-                if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
-                    return;
-                }
                 form.dataset.submitted = 'true';
-                const btn = form.querySelector('button[type="submit"]');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.classList.add('opacity-70', 'cursor-not-allowed');
-                }
             });
         });
 
         setTimeout(function () {
             document.getElementById('toast-success')?.remove();
             document.getElementById('toast-error')?.remove();
-        }, 5000);
-
-        // Navbar dropdowns (Profile & Notifications)
-        const profileBtn = document.getElementById('profile-menu-btn');
-        const profileDropdown = document.getElementById('profile-dropdown');
-        const notifBtn = document.getElementById('notification-menu-btn');
-        const notifDropdown = document.getElementById('notification-dropdown');
-
-        profileBtn?.addEventListener('click', function (e) {
-            e.stopPropagation();
-            notifDropdown?.classList.add('hidden');
-            profileDropdown?.classList.toggle('hidden');
-        });
-
-        notifBtn?.addEventListener('click', function (e) {
-            e.stopPropagation();
-            profileDropdown?.classList.add('hidden');
-            notifDropdown?.classList.toggle('hidden');
-        });
-
-        document.addEventListener('click', function (e) {
-            if (!document.getElementById('profile-menu-wrapper')?.contains(e.target)) {
-                profileDropdown?.classList.add('hidden');
-            }
-            if (!document.getElementById('notification-menu-wrapper')?.contains(e.target)) {
-                notifDropdown?.classList.add('hidden');
-            }
-            document.querySelectorAll('.orange-select-menu').forEach(function (menu) {
-                if (!menu.parentElement.contains(e.target)) {
-                    menu.classList.add('hidden');
-                }
-            });
-        });
-
-        window.initOrangeSelects = function (root = document) {
-            root.querySelectorAll('select:not([data-orange-enhanced])').forEach(function (select) {
-                select.dataset.orangeEnhanced = 'true';
-                select.classList.add('hidden');
-
-                const wrapper = document.createElement('div');
-                wrapper.className = 'relative orange-select-wrapper w-full';
-                select.parentNode.insertBefore(wrapper, select);
-                wrapper.appendChild(select);
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = select.className.replace('hidden', '') + ' flex items-center justify-between text-left bg-white cursor-pointer';
-                if (!btn.className.includes('w-full')) btn.className += ' w-full';
-
-                const labelSpan = document.createElement('span');
-                labelSpan.className = 'truncate';
-                const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                arrow.setAttribute('class', 'h-4 w-4 shrink-0 ml-2 text-slate-500');
-                arrow.setAttribute('fill', 'none');
-                arrow.setAttribute('stroke', 'currentColor');
-                arrow.setAttribute('stroke-width', '2');
-                arrow.setAttribute('viewBox', '0 0 24 24');
-                arrow.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />';
-                btn.appendChild(labelSpan);
-                btn.appendChild(arrow);
-
-                const menu = document.createElement('div');
-                menu.className = 'orange-select-menu hidden absolute left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl bg-white border border-orange-200 shadow-lg py-1 z-50';
-
-                function syncFromSelect() {
-                    const selectedOpt = select.options[select.selectedIndex];
-                    labelSpan.textContent = selectedOpt ? selectedOpt.text : '';
-                    menu.innerHTML = '';
-                    Array.from(select.options).forEach(function (opt) {
-                        const item = document.createElement('button');
-                        item.type = 'button';
-                        item.textContent = opt.text;
-                        const isSelected = opt.value === select.value;
-                        item.className = 'w-full text-left px-3.5 py-2 text-sm transition ' +
-                            (opt.disabled ? 'text-slate-400 cursor-not-allowed ' : 'cursor-pointer ') +
-                            (isSelected ? 'bg-[#F97316] text-white font-medium' : 'text-slate-700 hover:bg-orange-50 hover:text-[#F97316]');
-                        if (!opt.disabled) {
-                            item.addEventListener('click', function () {
-                                select.value = opt.value;
-                                select.dispatchEvent(new Event('change', { bubbles: true }));
-                                syncFromSelect();
-                                menu.classList.add('hidden');
-                            });
-                        }
-                        menu.appendChild(item);
-                    });
-                }
-
-                btn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    document.querySelectorAll('.orange-select-menu').forEach(function (m) {
-                        if (m !== menu) m.classList.add('hidden');
-                    });
-                    menu.classList.toggle('hidden');
-                });
-
-                select.addEventListener('change', syncFromSelect);
-                wrapper.appendChild(btn);
-                wrapper.appendChild(menu);
-                syncFromSelect();
-                select._syncOrangeSelect = syncFromSelect;
-            });
-        };
-
-        document.addEventListener('DOMContentLoaded', function () {
-            window.initOrangeSelects();
-        });
+        }, 4000);
     </script>
-    @stack('scripts')
 </body>
 </html>

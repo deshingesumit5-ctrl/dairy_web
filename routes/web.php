@@ -7,6 +7,7 @@ use App\Http\Controllers\CentreController;
 use App\Http\Controllers\CentreFeatureController;
 use App\Http\Controllers\CentreSwitchController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FarmerController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PermissionMatrixController;
 use App\Http\Controllers\RoleController;
@@ -33,6 +34,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('farmers', FarmerController::class);
+    Route::patch('/farmers/{farmer}/extra', [FarmerController::class, 'updateExtra'])->name('farmers.update-extra');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::post('/switch-centre', [CentreSwitchController::class, 'switch'])->name('centres.switch');
 
@@ -51,8 +54,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [CentreController::class, 'index'])->middleware('permission:centres,view')->name('index');
         Route::get('/create', [CentreController::class, 'create'])->middleware('permission:centres,add')->name('create');
         Route::post('/', [CentreController::class, 'store'])->middleware('permission:centres,add')->name('store');
+        Route::get('/{centre}', [CentreController::class, 'show'])->middleware('permission:centres,view')->name('show');
         Route::get('/{centre}/edit', [CentreController::class, 'edit'])->middleware('permission:centres,edit')->name('edit');
         Route::put('/{centre}', [CentreController::class, 'update'])->middleware('permission:centres,edit')->name('update');
+        Route::patch('/{centre}/location', [CentreController::class, 'updateLocation'])->middleware('permission:centres,edit')->name('update-location');
+        Route::patch('/{centre}/settings', [CentreController::class, 'updateSettings'])->middleware('permission:centres,edit')->name('update-settings');
+        Route::post('/{centre}/users', [CentreController::class, 'addUser'])->middleware('permission:centres,edit')->name('users.store');
         Route::patch('/{centre}/toggle-status', [CentreController::class, 'toggleStatus'])->middleware('permission:centres,edit')->name('toggle-status');
         Route::delete('/{centre}', [CentreController::class, 'destroy'])->middleware('permission:centres,delete')->name('destroy');
     });

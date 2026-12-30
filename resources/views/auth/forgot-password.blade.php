@@ -16,7 +16,7 @@
             Registered Email <span class="text-red-500">*</span>
         </label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-            placeholder="admin@gmail.com"
+            placeholder="Enter email"
             class="mt-1.5 block w-full rounded-xl border {{ $errors->has('email') ? 'border-red-400' : 'border-slate-300' }} px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20 focus:outline-none">
         @error('email')
             <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
