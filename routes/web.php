@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CentreController;
 use App\Http\Controllers\CentreFeatureController;
 use App\Http\Controllers\CentreSwitchController;
+use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FarmerController;
 use App\Http\Controllers\OrganizationController;
@@ -34,6 +35,11 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/collections/lookup-farmer', [CollectionController::class, 'lookupFarmer'])->name('collections.lookup-farmer');
+    Route::get('/collections/adjustment', [CollectionController::class, 'adjustment'])->name('collections.adjustment');
+    Route::get('/collections/import', [CollectionController::class, 'import'])->name('collections.import');
+    Route::post('/collections/update-rate', [CollectionController::class, 'updateRate'])->name('collections.update-rate');
+    Route::resource('collections', CollectionController::class)->except(['show', 'destroy']);
     Route::resource('farmers', FarmerController::class);
     Route::patch('/farmers/{farmer}/extra', [FarmerController::class, 'updateExtra'])->name('farmers.update-extra');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
